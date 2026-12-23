@@ -154,3 +154,12 @@ test("ciudades con el nombre de su provincia necesitan Ecuador y ceden ante otra
   assert.equal(m.ciudadEnTexto("Accidente en Santa Elena, Ecuador").nombre, "Santa Elena");
   assert.equal(m.ciudadEnTexto("Incendio forestal en el cantón Azogues, provincia de Cañar").nombre, "Azogues");
 });
+
+test("detecta un since_id de más de 7 días", async () => {
+  const { vencido } = await import("./x-collector.mjs");
+  const id = (ms) => String(BigInt(ms - 1288834974657) << 22n);
+  const ahora = Date.now();
+  assert.equal(vencido(id(ahora - 8 * 86400000), ahora), true);
+  assert.equal(vencido(id(ahora - 3600000), ahora), false);
+  assert.equal(vencido("12345", ahora), false);
+});

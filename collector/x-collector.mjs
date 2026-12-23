@@ -258,7 +258,10 @@ export async function buscar({ token, consulta, sinceId, maxPaginas, fetchImpl =
       "user.fields": "name,username,verified",
       "place.fields": "full_name,name,geo,country_code"
     });
-    if (sinceId) params.set("since_id", sinceId);
+    // X rechaza un since_id de más de 7 días (pasa tras una pausa larga). En ese caso se
+    // retoma desde la última hora, para no pagar de golpe toda la semana.
+    if (sinceId && !vencido(sinceId)) params.set("since_id", sinceId);
+    else if (sinceId) params.set("start_time", new Date(Date.now() - 3600000).toISOString());
     if (siguiente) params.set("next_token", siguiente);
     const r = await fetchImpl(`${ENDPOINT}?${params}`, { headers: { Authorization: `Bearer ${token}` } });
     if (!r.ok) {
@@ -274,6 +277,13 @@ export async function buscar({ token, consulta, sinceId, maxPaginas, fetchImpl =
     if (!siguiente) break;
   }
   return { publicaciones, masReciente };
+}
+
+// La fecha de un post va codificada en su id. Los ids cortos (de prueba) no se evalúan.
+export function vencido(id, ahora = Date.now()) {
+  if (!/^\d{17,}$/.test(String(id))) return false;
+  const creado = Number(BigInt(id) >> 22n) + 1288834974657;
+  return ahora - creado > 6.9 * 86400000;
 }
 
 // Une lo nuevo con lo existente, sin duplicados, ordenado y recortado por antigüedad y tamaño.
