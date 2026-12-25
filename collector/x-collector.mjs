@@ -291,6 +291,15 @@ export function vencido(id, ahora = Date.now()) {
   return ahora - creado > 6.9 * 86400000;
 }
 
+// El tope diario se libera por horas (día de Ecuador): lo que no se usa se acumula.
+export function cupoDelMomento(consumo, tope, ahora = new Date()) {
+  const local = new Date(ahora.getTime() - 5 * 3600000);
+  const dia = local.toISOString().slice(0, 10);
+  const leidos = consumo && consumo.dia === dia ? consumo.leidos : 0;
+  const liberado = Math.floor(tope * (local.getUTCHours() + 1) / 24);
+  return { dia, leidos, restante: Math.max(0, liberado - leidos) };
+}
+
 // Une lo nuevo con lo existente, sin duplicados, ordenado y recortado por antigüedad y tamaño.
 export function combinar(existentes, nuevas, retencionDias, ahora = new Date()) {
   const limite = ahora.getTime() - retencionDias * 86400000;
@@ -352,16 +361,19 @@ export async function main(env = process.env) {
       }));
   if (!propia) console.log(`Grupos en este turno: ${tareas.map((t) => t.id).join(", ")}.`);
 
-  // Tope diario de posts leídos (día de Ecuador), para controlar el gasto.
-  const tope = parseInt(env.X_TOPE_DIARIO || "150", 10) || 150;
-  const dia = new Date(Date.now() - 5 * 3600000).toISOString().slice(0, 10);
-  const leidos = previo.consumo && previo.consumo.dia === dia ? previo.consumo.leidos : 0;
-  const cupo = { restante: tope - leidos, leidos };
+  // Tope diario de posts leídos, repartido por horas, para controlar el gasto.
+  const tope = parseInt(env.X_TOPE_DIARIO || "200", 10) || 200;
+  const cupo = cupoDelMomento(previo.consumo, tope);
+  const dia = cupo.dia;
+  // Cada captura empieza por el grupo que sigue al último atendido, para que todos entren.
+  let turno = (previo.consumo && previo.consumo.turno || 0) % tareas.length;
+  const orden = tareas.map((_, i) => (turno + i) % tareas.length);
 
   let nuevas = [], hubo = false, ultimoId = null;
-  for (const t of tareas) {
+  for (const i of orden) {
+    const t = tareas[i];
     if (cupo.restante < 10) {
-      console.log(`::warning::Tope diario de ${tope} posts alcanzado (${cupo.leidos} leídos). Se reanuda mañana.`);
+      console.log(`Cupo de esta hora agotado (${cupo.leidos} de ${tope} posts leídos hoy).`);
       break;
     }
     let r;
@@ -384,6 +396,7 @@ export async function main(env = process.env) {
       throw e;
     }
     if (!r.masReciente || r.masReciente === t.sinceId) continue;
+    turno = (i + 1) % tareas.length;
     hubo = true;
     nuevas = nuevas.concat(r.publicaciones);
     if (t.id) ids[t.id] = r.masReciente; else ultimoId = r.masReciente;
@@ -394,7 +407,7 @@ export async function main(env = process.env) {
     console.log("No hay publicaciones nuevas en X desde la última captura.");
     return { cambios: 0 };
   }
-  previo.consumo = { dia, leidos: cupo.leidos };
+  previo.consumo = { dia, leidos: cupo.leidos, turno };
   return guardar(previo, nuevas, ids, retencion, propia || tareas.map((t) => t.id).join("+"), ultimoId);
 }
 

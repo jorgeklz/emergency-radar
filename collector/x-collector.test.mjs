@@ -180,3 +180,12 @@ test("el cupo diario limita los posts que se piden", async () => {
   assert.deepEqual(pedidos, [15]);
   assert.equal(cupo.leidos, 15);
 });
+
+test("el tope diario se libera por horas y se acumula", async () => {
+  const { cupoDelMomento } = await import("./x-collector.mjs");
+  const a = (h) => new Date(Date.UTC(2026, 11, 26, h + 5, 30));
+  assert.equal(cupoDelMomento(null, 200, a(0)).restante, 8);
+  assert.equal(cupoDelMomento(null, 200, a(11)).restante, 100);
+  assert.equal(cupoDelMomento({ dia: "2026-12-26", leidos: 90 }, 200, a(11)).restante, 10);
+  assert.equal(cupoDelMomento({ dia: "2026-12-25", leidos: 200 }, 200, a(23)).restante, 200);
+});

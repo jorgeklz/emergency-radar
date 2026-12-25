@@ -69,7 +69,7 @@ En *Settings → Secrets and variables → Actions → Variables* puedes crear:
 |---|---|---|
 | `X_QUERY` | Solo para pruebas locales: si se define al ejecutar el recolector, usa esa consulta y no rota. Los flujos de GitHub ya no la leen | Vacía: rota entre grupos de lugares (ver abajo) |
 | `X_MAX_PAGES` | Páginas de 100 resultados por ejecución (controla el consumo de la API) | `2` |
-| `X_TOPE_DIARIO` | Máximo de posts leídos por día (hora de Ecuador). La búsqueda no trae respuestas | `150` |
+| `X_TOPE_DIARIO` | Máximo de posts leídos por día (hora de Ecuador). Se libera por horas, unos 8 cada una, y lo que no se usa se acumula. La búsqueda no trae respuestas | `200` |
 | `X_RETENCION_DIAS` | Días que se guardan en `data/posts.json` | `3650` |
 
 ### Captura automática cada 30 minutos
