@@ -4,7 +4,7 @@
  * Contador de visitas con Supabase (ver supabase/visitas.sql y el README).
  * Aquí van la URL del proyecto y la clave PÚBLICA (publishable o anon). Esa clave está pensada para
  * usarse en el navegador: la tabla no se puede leer ni escribir con ella, solo se pueden
- * llamar las funciones registrar_visita y resumen_visitas.
+ * llamar las funciones er_registrar_visita y er_resumen_visitas.
  * NUNCA pongas aquí la clave "secret" (sb_secret_...) ni la "service_role".
  * Si quedan vacías, el contador simplemente no se muestra.
  */

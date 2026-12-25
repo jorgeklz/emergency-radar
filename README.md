@@ -153,7 +153,7 @@ GitHub Pages solo sirve archivos estáticos, así que el conteo vive en [Supabas
 - **No se guarda la IP.** Se guarda su huella SHA-256 con una sal secreta: alcanza para reconocer al mismo visitante sin conservar un dato personal.
 - **Recargar no suma.** La misma IP vuelve a contar como visita nueva solo después de 6 horas (se cambia en `supabase/visitas.sql`, en `interval '6 hours'`).
 - **País y ciudad aproximados**, de [geojs.io](https://www.geojs.io/) (sin clave). Si no responde, se usa el país que informa la red.
-- Con la clave pública nadie puede leer ni escribir la tabla: solo se pueden llamar las funciones `registrar_visita` y `resumen_visitas`.
+- Con la clave pública nadie puede leer ni escribir la tabla: solo se pueden llamar las funciones `er_registrar_visita` y `er_resumen_visitas`.
 
 Para activarlo:
 

@@ -2,7 +2,7 @@
  * Emergency Radar · contador de visitas
  * ------------------------------------------------------------------
  * La pastilla junto al contador muestra fija la visita más reciente.
- * Cada carga de la página llama a registrar_visita en Supabase. El servidor toma la IP
+ * Cada carga de la página llama a er_registrar_visita en Supabase. El servidor toma la IP
  * del encabezado de la petición, guarda solo su huella cifrada y decide si es una visita
  * nueva (la misma IP cuenta otra vez recién después de 6 horas). Así, recargar no suma.
  * País y ciudad aproximados se piden a un servicio de geolocalización sin clave; si no
@@ -107,7 +107,7 @@
 
   function refrescar() {
     if (document.hidden) return;
-    rpc("resumen_visitas").then(function (r) { datos = r; pintar(); }).catch(function () { /* se reintenta en el próximo ciclo */ });
+    rpc("er_resumen_visitas").then(function (r) { datos = r; pintar(); }).catch(function () { /* se reintenta en el próximo ciclo */ });
   }
 
   function iniciar() {
@@ -117,7 +117,7 @@
       document.getElementById("btnVisitas").click();
     });
     geolocalizar()
-      .then(function (geo) { return rpc("registrar_visita", geo); })
+      .then(function (geo) { return rpc("er_registrar_visita", geo); })
       .then(function (r) { datos = r; pintar(); })
       .catch(function (e) { if (window.console) console.warn("Contador de visitas:", e.message); });
     setInterval(refrescar, REFRESCO_MS);
