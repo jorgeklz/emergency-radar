@@ -257,7 +257,7 @@
     ER.emitir("nueva", p);
   }
   // En vivo: cada minuto se vuelve a leer data/posts.json (que el recolector actualiza cada
-  // 30 minutos) y lo nuevo entra al mapa, al resumen, a Pre-alertas, a Frecuencia y a la
+  // 2 horas) y lo nuevo entra al mapa, al resumen, a Pre-alertas, a Frecuencia y a la
   // píldora "N posts nuevos". En pausa la pantalla queda fija para analizarla con calma.
   // No afecta la captura en X, que corre en GitHub Actions de todos modos.
   var proximaRevision = null;
