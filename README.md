@@ -4,7 +4,7 @@ Prototipo funcional del panel **Emergency Radar**, que monitorea publicaciones d
 
 Es un sitio estático (HTML, CSS y JavaScript sin compilación), listo para publicarse en GitHub Pages. Todas las librerías están incluidas en `assets/vendor`, así que no depende de CDNs para funcionar.
 
-Todo lo que muestra el sitio son **publicaciones reales de X** que un recolector captura cada 2 horas. No hay datos simulados: si todavía no hay capturas, las secciones aparecen vacías con un aviso.
+Todo lo que muestra el sitio son **publicaciones reales de X** que un recolector captura cada hora. No hay datos simulados: si todavía no hay capturas, las secciones aparecen vacías con un aviso.
 
 ## Secciones
 
@@ -48,7 +48,7 @@ La API key **no va en el código del sitio**. GitHub Pages publica todos los arc
 Por eso la captura funciona así:
 
 ```
-GitHub Actions (cada 2 h)          Repositorio              GitHub Pages
+GitHub Actions (cada hora)          Repositorio              GitHub Pages
 collector/x-collector.mjs  ──escribe──▶ data/posts.json ──publica──▶ el sitio lee el JSON
    usa el secreto X_BEARER_TOKEN                                     y lo relee cada minuto
 ```
@@ -57,7 +57,7 @@ collector/x-collector.mjs  ──escribe──▶ data/posts.json ──publica�
 
 1. En el portal de desarrolladores de X crea una app y copia su **Bearer Token**. Tu plan debe incluir el endpoint de búsqueda reciente (`GET /2/tweets/search/recent`).
 2. En GitHub ve a *Settings → Secrets and variables → Actions → New repository secret*. Nombre: `X_BEARER_TOKEN`. Valor: el token.
-3. Ve a la pestaña *Actions*, abre **Captura de X cada 2 horas** y pulsa *Run workflow* para una primera captura. Desde ahí captura sola cada 2 horas.
+3. Ve a la pestaña *Actions*, abre **Captura de X cada hora** y pulsa *Run workflow* para una primera captura. Desde ahí captura sola cada hora.
 
 El token nunca se escribe en el repositorio ni en los registros de Actions: GitHub lo enmascara.
 
@@ -71,13 +71,13 @@ En *Settings → Secrets and variables → Actions → Variables* puedes crear:
 | `X_MAX_PAGES` | Páginas de 100 resultados por ejecución (controla el consumo de la API) | `2` |
 | `X_RETENCION_DIAS` | Días que se guardan en `data/posts.json` | `3650` |
 
-### Captura automática cada 2 horas
+### Captura automática cada hora
 
-El workflow **Captura de X cada 2 horas** (`.github/workflows/captura-continua.yml`) captura 12 veces al día, en el minuto 16 de cada hora par (UTC). En cada captura consulta todos los grupos de lugares; cada uno pide solo lo nuevo desde su última captura (`since_id`), con hasta 5 páginas de 100 posts por grupo. El `cron` de GitHub puede retrasarse unos minutos cuando hay carga.
+El workflow **Captura de X cada hora** (`.github/workflows/captura-continua.yml`) captura 24 veces al día, en el minuto 16 de cada hora. En cada captura consulta todos los grupos de lugares; cada uno pide solo lo nuevo desde su última captura (`since_id`), con hasta 5 páginas de 100 posts por grupo. El `cron` de GitHub puede retrasarse unos minutos cuando hay carga.
 
 - **Cambiar la hora:** el `cron` de `captura-continua.yml` (en hora UTC; Ecuador es UTC−5).
-- **Captura puntual:** *Actions* > **Captura de X cada 2 horas** (o **Captura de publicaciones de X**) > *Run workflow*.
-- **Detener la captura automática:** *Actions* > **Captura de X cada 2 horas** > "..." > *Disable workflow*.
+- **Captura puntual:** *Actions* > **Captura de X cada hora** (o **Captura de publicaciones de X**) > *Run workflow*.
+- **Detener la captura automática:** *Actions* > **Captura de X cada hora** > "..." > *Disable workflow*.
 - Los pasos de cada captura están en `scripts/captura.sh` (X, modelo, commit y publicación en Pages).
 
 Cada captura pide solo lo nuevo desde la anterior (`since_id`), con un tope de `X_MAX_PAGES` páginas de 100 posts. Ten en cuenta los límites y costos de tu plan de X: son hasta 48 capturas por día.
@@ -92,7 +92,7 @@ Para cubrir todo Ecuador sin gastar más, los lugares (las 24 provincias y las c
 
 ### Sobre el "tiempo real"
 
-Con GitHub Pages el retraso real es de varios minutos: se captura cada 2 horas, Pages tarda alrededor de un minuto en republicar y el sitio relee el archivo cada minuto. Para algo inmediato hace falta un servidor propio conectado al *filtered stream* de X que empuje los datos al navegador.
+Con GitHub Pages el retraso real es de varios minutos: se captura cada hora, Pages tarda alrededor de un minuto en republicar y el sitio relee el archivo cada minuto. Para algo inmediato hace falta un servidor propio conectado al *filtered stream* de X que empuje los datos al navegador.
 
 ### Ejecutar el recolector en tu equipo
 
@@ -204,7 +204,7 @@ assets/vendor/              Leaflet, Leaflet.markercluster y Chart.js
 collector/                  Recolector de X (Node 20, sin dependencias) y sus pruebas
 modelo/                     Modelo LSI + kNN en Python: corpus, preprocesamiento, evaluación y clasificación
 data/posts.json             Publicaciones capturadas (lo actualiza GitHub Actions)
-.github/workflows/          captura-continua.yml (cada 2 h), collect.yml (captura manual) y pages.yml
+.github/workflows/          captura-continua.yml (cada hora), collect.yml (captura manual) y pages.yml
 scripts/captura.sh          Una captura completa: X, modelo, commit y publicación en Pages
 ```
 
