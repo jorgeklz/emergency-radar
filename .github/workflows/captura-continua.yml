@@ -1,13 +1,13 @@
-name: Captura de X cada 30 minutos
+name: Captura de X cada 2 horas
 
-# Una captura cada 30 minutos. Consulta todos los grupos
+# Una captura cada 2 horas. Consulta todos los grupos
 # de lugares (cada uno pide solo lo nuevo desde su última captura, hasta X_MAX_PAGES páginas).
-# Corre en los minutos 16 y 46 de cada hora. Para cambiarlo, edita el cron (UTC).
-# También se puede lanzar a mano: Actions > "Captura de X cada 30 minutos" > Run workflow.
+# Corre en el minuto 16 de cada hora par (UTC). Para cambiarlo, edita el cron (UTC).
+# También se puede lanzar a mano: Actions > "Captura de X cada 2 horas" > Run workflow.
 on:
   workflow_dispatch:
   schedule:
-    - cron: "16,46 * * * *"
+    - cron: "16 */2 * * *"
 
 permissions:
   contents: write
