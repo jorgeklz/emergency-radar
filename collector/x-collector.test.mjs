@@ -163,3 +163,7 @@ test("detecta un since_id de más de 7 días", async () => {
   assert.equal(vencido(id(ahora - 3600000), ahora), false);
   assert.equal(vencido("12345", ahora), false);
 });
+
+test("sicariatos, secuestros y extorsiones son violencia criminal", () => {
+  for (const t of ["Sicariato en Manta", "Reportan un secuestro en Quito", "Denuncian extorsión en Durán"]) assert.equal(clasificar(t), "violencia");
+});

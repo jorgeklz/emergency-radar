@@ -33,7 +33,8 @@ export const MAX_PUBLICACIONES = 5000;
 // mismo. Cada consulta cabe en el límite de 512 caracteres del plan básico de X.
 const PALABRAS =
   "(asalto OR robo OR atraco OR incendio OR accidente OR choque OR volcamiento OR atropellado " +
-  "OR inundación OR deslave OR sismo OR temblor OR aguaje)";
+  "OR inundación OR deslave OR sismo OR temblor OR aguaje " +
+  "OR sicariato OR sicario OR secuestro OR secuestrado OR extorsión)";
 const SUFIJO = "lang:es -is:retweet";
 // Términos de lugar, de más a menos importantes. Los cantones con nombres que existen en otros
 // países (marcados "contexto" en el catálogo) no se buscan por nombre: traerían posts de fuera

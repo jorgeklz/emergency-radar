@@ -1,6 +1,6 @@
 # Emergency Radar
 
-Prototipo funcional del panel **Emergency Radar**, que monitorea publicaciones de redes sociales para detectar y ubicar emergencias en Ecuador: asaltos, incendios, accidentes de tránsito y desastres naturales.
+Prototipo funcional del panel **Emergency Radar**, que monitorea publicaciones de redes sociales para detectar y ubicar emergencias en Ecuador: violencia criminal, asaltos, incendios, accidentes de tránsito y desastres naturales.
 
 Es un sitio estático (HTML, CSS y JavaScript sin compilación), listo para publicarse en GitHub Pages. Todas las librerías están incluidas en `assets/vendor`, así que no depende de CDNs para funcionar.
 
@@ -218,7 +218,7 @@ Toda la interfaz lee los datos a través de `window.ER_DATA` (en `assets/js/data
   autor:     { nombre, usuario, verificado, color },
   texto:     "Texto de la publicación",
   fecha:     Date,
-  categoria: "asaltos",              // asaltos | incendios | accidentes | desastres
+  categoria: "asaltos",              // violencia | asaltos | incendios | accidentes | desastres
   ciudad:    "Guayaquil",
   lat:       -2.17,                  // null si no está geolocalizada
   lng:       -79.92,

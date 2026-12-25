@@ -10,9 +10,14 @@
   // No usan rojo, amarillo ni verde: esos colores quedan para la gravedad.
   var CATEGORIAS = [
     {
+      id: "violencia", nombre: "Violencia criminal", icono: "alert-octagon", color: "#a8561f",
+      descripcion: "Sicariatos, secuestros y extorsiones.",
+      claves: ["sicari", "secuestr", "extorsi"]
+    },
+    {
       id: "asaltos", nombre: "Asaltos", icono: "run", color: "#2a78d6",
-      descripcion: "Robos, atracos, asaltos, extorsiones, secuestros y sicariato.",
-      claves: ["asalt", "rob(o|aron|ando|an)\\b", "atraco", "delincuen", "extorsi", "secuestr", "sicari", "banda(s)? delictiva", "arranch"]
+      descripcion: "Robos, atracos y asaltos.",
+      claves: ["asalt", "rob(o|aron|ando|an)\\b", "atraco", "delincuen", "banda(s)? delictiva", "arranch"]
     },
     {
       id: "incendios", nombre: "Incendios", icono: "flame", color: "#c2569b",
