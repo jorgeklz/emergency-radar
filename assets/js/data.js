@@ -28,6 +28,9 @@
 
   var CATEGORIAS = window.ER_CATALOGO.CATEGORIAS;
   var CIUDADES = window.ER_CATALOGO.CIUDADES;
+  // El modelo no se entrenó con sicariatos, secuestros ni extorsiones: esta categoría se
+  // muestra completa, como los posts sin clasificar.
+  var SIN_FILTRO = "violencia";
   var COLORES_AVATAR = ["#2e3192", "#2f7be5", "#0f766e", "#b45309", "#7c3aed", "#be185d", "#334155", "#15803d"];
   var URL_DATOS = "data/posts.json";
   var INTERVALO_MS = 60 * 1000;
@@ -65,8 +68,8 @@
       lat: typeof p.lat === "number" ? p.lat : null,
       lng: typeof p.lng === "number" ? p.lng : null,
       url: /^https:\/\//.test(p.url || "") ? p.url : null,
-      emergencia: typeof p.emergencia === "boolean" ? p.emergencia : null,
-      prob: typeof p.prob_emergencia === "number" ? p.prob_emergencia : null,
+      emergencia: p.categoria !== SIN_FILTRO && typeof p.emergencia === "boolean" ? p.emergencia : null,
+      prob: p.categoria !== SIN_FILTRO && typeof p.prob_emergencia === "number" ? p.prob_emergencia : null,
       vecinos: typeof p.vecinos_emergencia === "number" ? p.vecinos_emergencia : null
     };
   }
