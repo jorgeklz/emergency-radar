@@ -50,7 +50,7 @@ jobs:
           X_RETENCION_DIAS: ${{ vars.X_RETENCION_DIAS }}
           X_TODOS_LOS_GRUPOS: "1"
           # Máximo de posts que se leen (y se pagan) por día.
-          X_TOPE_DIARIO: ${{ vars.X_TOPE_DIARIO || '300' }}
+          X_TOPE_DIARIO: ${{ vars.X_TOPE_DIARIO || '150' }}
           GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "github-actions[bot]"

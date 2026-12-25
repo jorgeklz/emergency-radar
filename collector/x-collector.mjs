@@ -353,7 +353,7 @@ export async function main(env = process.env) {
   if (!propia) console.log(`Grupos en este turno: ${tareas.map((t) => t.id).join(", ")}.`);
 
   // Tope diario de posts leídos (día de Ecuador), para controlar el gasto.
-  const tope = parseInt(env.X_TOPE_DIARIO || "300", 10) || 300;
+  const tope = parseInt(env.X_TOPE_DIARIO || "150", 10) || 150;
   const dia = new Date(Date.now() - 5 * 3600000).toISOString().slice(0, 10);
   const leidos = previo.consumo && previo.consumo.dia === dia ? previo.consumo.leidos : 0;
   const cupo = { restante: tope - leidos, leidos };
