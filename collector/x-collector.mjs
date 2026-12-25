@@ -25,7 +25,7 @@ const { CATEGORIAS, CIUDADES } = require(resolve(RAIZ, "assets/js/catalogo.js"))
 
 export const ARCHIVO = resolve(RAIZ, "data/posts.json");
 export const ENDPOINT = "https://api.x.com/2/tweets/search/recent";
-export const MAX_PUBLICACIONES = 5000;
+export const MAX_PUBLICACIONES = 20000;
 
 // Para cubrir todo Ecuador sin gastar más de la API, los lugares se reparten en grupos que
 // se turnan (ver GRUPOS_PRIORITARIOS y GRUPOS_RESTO), con el límite de
@@ -315,7 +315,7 @@ export async function main(env = process.env) {
   // Con X_QUERY definida se usa esa sola consulta; si no, el grupo que toca en este turno.
   const propia = (env.X_QUERY || "").trim();
   const maxPaginas = Math.max(1, parseInt(env.X_MAX_PAGES || "2", 10) || 2);
-  const retencion = Math.max(1, parseInt(env.X_RETENCION_DIAS || "30", 10) || 30);
+  const retencion = Math.max(1, parseInt(env.X_RETENCION_DIAS || "3650", 10) || 3650);
 
   const previo = await leerArchivo();
   const ids = Object.assign({}, previo.ultimosIds || {});
