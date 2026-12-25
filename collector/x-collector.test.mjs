@@ -167,3 +167,16 @@ test("detecta un since_id de más de 7 días", async () => {
 test("sicariatos, secuestros y extorsiones son violencia criminal", () => {
   for (const t of ["Sicariato en Manta", "Reportan un secuestro en Quito", "Denuncian extorsión en Durán"]) assert.equal(clasificar(t), "violencia");
 });
+
+test("el cupo diario limita los posts que se piden", async () => {
+  const { buscar } = await import("./x-collector.mjs");
+  const cupo = { restante: 15, leidos: 0 }, pedidos = [];
+  const fetchImpl = async (url) => {
+    const n = +new URL(url).searchParams.get("max_results");
+    pedidos.push(n);
+    return { ok: true, json: async () => ({ data: Array.from({ length: n }, (_, i) => ({ id: String(i), text: "x", created_at: new Date().toISOString() })), meta: { next_token: "a" } }) };
+  };
+  await buscar({ token: "t", consulta: "q", maxPaginas: 5, fetchImpl, cupo });
+  assert.deepEqual(pedidos, [15]);
+  assert.equal(cupo.leidos, 15);
+});

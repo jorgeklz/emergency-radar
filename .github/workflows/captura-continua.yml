@@ -1,13 +1,13 @@
-name: Captura de X cada hora
+name: Captura de X cada 30 minutos
 
-# Una captura cada hora. Consulta todos los grupos
+# Una captura cada 30 minutos. Consulta todos los grupos
 # de lugares (cada uno pide solo lo nuevo desde su última captura, hasta X_MAX_PAGES páginas).
-# Corre en el minuto 16 de cada hora. Para cambiarlo, edita el cron (UTC).
-# También se puede lanzar a mano: Actions > "Captura de X cada hora" > Run workflow.
+# Corre en los minutos 16 y 46 de cada hora. Para cambiarlo, edita el cron (UTC).
+# También se puede lanzar a mano: Actions > "Captura de X cada 30 minutos" > Run workflow.
 on:
   workflow_dispatch:
   schedule:
-    - cron: "16 * * * *"
+    - cron: "16,46 * * * *"
 
 permissions:
   contents: write
@@ -49,6 +49,8 @@ jobs:
           X_MAX_PAGES: ${{ vars.X_MAX_PAGES || '5' }}
           X_RETENCION_DIAS: ${{ vars.X_RETENCION_DIAS }}
           X_TODOS_LOS_GRUPOS: "1"
+          # Máximo de posts que se leen (y se pagan) por día.
+          X_TOPE_DIARIO: ${{ vars.X_TOPE_DIARIO || '300' }}
           GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "github-actions[bot]"

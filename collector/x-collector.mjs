@@ -35,7 +35,7 @@ const PALABRAS =
   "(asalto OR robo OR atraco OR incendio OR accidente OR choque OR volcamiento OR atropellado " +
   "OR inundación OR deslave OR sismo OR temblor OR aguaje " +
   "OR sicariato OR sicario OR secuestro OR secuestrado OR extorsión)";
-const SUFIJO = "lang:es -is:retweet";
+const SUFIJO = "lang:es -is:retweet -is:reply";
 // Términos de lugar, de más a menos importantes. Los cantones con nombres que existen en otros
 // países (marcados "contexto" en el catálogo) no se buscan por nombre: traerían posts de fuera
 // y gastarían lecturas; se cubren con el nombre de su provincia.
@@ -246,14 +246,16 @@ export class ErrorAPI extends Error {
 }
 
 // Recorre las páginas de la búsqueda reciente a partir de `sinceId`.
-export async function buscar({ token, consulta, sinceId, maxPaginas, fetchImpl = fetch }) {
+export async function buscar({ token, consulta, sinceId, maxPaginas, fetchImpl = fetch, cupo = null }) {
   const publicaciones = [];
   let siguiente = null;
   let masReciente = null;
   for (let pagina = 0; pagina < maxPaginas; pagina++) {
+    // X no acepta pedir menos de 10 posts por página.
+    if (cupo && cupo.restante < 10) break;
     const params = new URLSearchParams({
       query: consulta,
-      max_results: "100",
+      max_results: String(cupo ? Math.min(100, cupo.restante) : 100),
       "tweet.fields": "created_at,author_id,geo,lang", // nombre del parámetro en la API de X
       expansions: "author_id,geo.place_id",
       "user.fields": "name,username,verified",
@@ -272,6 +274,8 @@ export async function buscar({ token, consulta, sinceId, maxPaginas, fetchImpl =
       throw new ErrorAPI(r.status, `La API de X respondió ${r.status}: ${detalle}`, reinicio);
     }
     const json = await r.json();
+    // X cobra cada post devuelto, se guarde o no.
+    if (cupo) { const n = (json.data || []).length; cupo.restante -= n; cupo.leidos += n; }
     if (pagina === 0 && json.meta && json.meta.newest_id) masReciente = json.meta.newest_id;
     publicaciones.push(...transformar(json));
     siguiente = json.meta && json.meta.next_token;
@@ -348,11 +352,21 @@ export async function main(env = process.env) {
       }));
   if (!propia) console.log(`Grupos en este turno: ${tareas.map((t) => t.id).join(", ")}.`);
 
+  // Tope diario de posts leídos (día de Ecuador), para controlar el gasto.
+  const tope = parseInt(env.X_TOPE_DIARIO || "300", 10) || 300;
+  const dia = new Date(Date.now() - 5 * 3600000).toISOString().slice(0, 10);
+  const leidos = previo.consumo && previo.consumo.dia === dia ? previo.consumo.leidos : 0;
+  const cupo = { restante: tope - leidos, leidos };
+
   let nuevas = [], hubo = false, ultimoId = null;
   for (const t of tareas) {
+    if (cupo.restante < 10) {
+      console.log(`::warning::Tope diario de ${tope} posts alcanzado (${cupo.leidos} leídos). Se reanuda mañana.`);
+      break;
+    }
     let r;
     try {
-      r = await buscar({ token, consulta: t.consulta, sinceId: t.sinceId, maxPaginas });
+      r = await buscar({ token, consulta: t.consulta, sinceId: t.sinceId, maxPaginas, cupo });
     } catch (e) {
       if (e instanceof ErrorAPI && e.estado === 429) {
         const cuando = e.reinicio ? new Date(+e.reinicio * 1000).toISOString() : "más tarde";
@@ -380,6 +394,7 @@ export async function main(env = process.env) {
     console.log("No hay publicaciones nuevas en X desde la última captura.");
     return { cambios: 0 };
   }
+  previo.consumo = { dia, leidos: cupo.leidos };
   return guardar(previo, nuevas, ids, retencion, propia || tareas.map((t) => t.id).join("+"), ultimoId);
 }
 
@@ -396,6 +411,7 @@ async function guardar(previo, nuevas, ids, retencion, consulta, ultimoId = null
     ultimosIds: ids,
     // Se conserva el bloque del modelo para que solo se clasifique lo nuevo.
     ...(previo.modelo ? { modelo: previo.modelo } : {}),
+    ...(previo.consumo ? { consumo: previo.consumo } : {}),
     publicaciones
   };
   await mkdir(dirname(ARCHIVO), { recursive: true });
