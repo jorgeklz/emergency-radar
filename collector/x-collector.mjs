@@ -292,11 +292,15 @@ export function vencido(id, ahora = Date.now()) {
 }
 
 // El tope diario se libera por horas (día de Ecuador): lo que no se usa se acumula.
+// Peso de cada hora, de 00 a 23: poco de madrugada y más cuando hay más publicaciones.
+// Suman 240, así que con ese tope cada peso es el número de posts de la hora.
+const PESOS_HORA = [3, 3, 3, 3, 3, 3, 7, 11, 15, 15, 15, 15, 13, 13, 13, 13, 13, 13, 13, 11, 11, 11, 10, 10];
 export function cupoDelMomento(consumo, tope, ahora = new Date()) {
   const local = new Date(ahora.getTime() - 5 * 3600000);
   const dia = local.toISOString().slice(0, 10);
   const leidos = consumo && consumo.dia === dia ? consumo.leidos : 0;
-  const liberado = Math.floor(tope * (local.getUTCHours() + 1) / 24);
+  const suma = (l) => l.reduce((a, b) => a + b, 0);
+  const liberado = Math.floor(tope * suma(PESOS_HORA.slice(0, local.getUTCHours() + 1)) / suma(PESOS_HORA));
   return { dia, leidos, restante: Math.max(0, liberado - leidos) };
 }
 
@@ -362,7 +366,7 @@ export async function main(env = process.env) {
   if (!propia) console.log(`Grupos en este turno: ${tareas.map((t) => t.id).join(", ")}.`);
 
   // Tope diario de posts leídos, repartido por horas, para controlar el gasto.
-  const tope = parseInt(env.X_TOPE_DIARIO || "200", 10) || 200;
+  const tope = parseInt(env.X_TOPE_DIARIO || "240", 10) || 240;
   const cupo = cupoDelMomento(previo.consumo, tope);
   const dia = cupo.dia;
   // Cada captura empieza por el grupo que sigue al último atendido, para que todos entren.
